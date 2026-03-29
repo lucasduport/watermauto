@@ -1,46 +1,64 @@
-# Watermauto
+# watermauto
 
-**Watermauto** is a robust, production-ready CLI tool for watermarking directories of PDFs and Images. It automatically traverses folders, converts images to PDF, and applies a customizable, robust watermark to every document.
+A CLI tool for watermarking PDFs and images — recursively, robustly, and fast.
 
-## Features
+## What it does
 
-- **Recursive Processing**: Handles deep directory structures, mirroring the hierarchy in the output.
-- **Robust Watermarking**:
-  - **Tiled Pattern**: Watermark text is repeated diagonally across the entire page.
-  - **Interference**: Adds random lines and a mesh grid to prevent AI removal/inpainting.
-  - **Transparency**: Ensures content remains readable while secured.
-- **Format Support**:
-  - **PDF**: Direct watermarking.
-  - **Images (JPG, PNG)**: Automatic conversion to PDF before watermarking.
-  - **Other Files**: Copied as-is to maintain project integrity.
+watermauto traverses a directory (or single file), applies a diagonal tiled watermark to every PDF and image, and mirrors the folder structure in a new output directory. Images (JPG, PNG) are automatically converted to PDF before watermarking. Other file types are copied as-is.
+
+The watermark is designed to resist automated removal:
+- Diagonal tiling across the full page
+- Random affine transforms (skew, scale jitter) per text instance
+- Color tint variation (red/blue) per instance
+- Interference lines and mesh grid overlay
+
+## Requirements
+
+- Python ≥ 3.14
+- [uv](https://github.com/astral-sh/uv)
 
 ## Installation
 
-This project uses `uv` for dependency management.
-
 ```bash
-# Clone the repository
 git clone https://github.com/lucasduport/watermauto.git
 cd watermauto
+uv sync
 ```
 
 ## Usage
 
-You can run the tool directly using `uv`:
-
 ```bash
-uv run watermauto <input_path> "<watermark_text>"
+uv run watermauto <path> "<watermark text>"
 ```
 
-### Arguments
+| Argument | Description |
+|---|---|
+| `path` | File or directory to process |
+| `watermark` | Text to stamp on every page |
 
-- `input_path`: Path to a file or directory to process.
-- `watermark_text`: The text to use as the watermark (e.g., "CONFIDENTIAL", "DRAFT").
-
-### Example
+### Examples
 
 ```bash
-uv run watermauto ./documents "DO NOT DISTRIBUTE"
+# Watermark a whole folder
+uv run watermauto ./documents "CONFIDENTIAL"
+
+# Watermark a single PDF
+uv run watermauto ./report.pdf "DRAFT"
+
+# Watermark a single image
+uv run watermauto ./scan.jpg "DO NOT DISTRIBUTE"
 ```
 
-This will create a new folder `./documents_watermarked_DO_NOT_DISTRIBUTE` containing all your files with the robust watermark applied.
+Output is written to a new sibling directory: `<name>_watermarked_<WATERMARK_TEXT>/`
+
+## Supported formats
+
+| Format | Behavior |
+|---|---|
+| `.pdf` | Watermarked in place |
+| `.jpg` / `.jpeg` / `.png` | Converted to PDF, then watermarked |
+| Everything else | Copied unchanged |
+
+## License
+
+MIT
